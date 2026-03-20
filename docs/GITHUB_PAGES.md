@@ -3,21 +3,21 @@
 ## Repository settings
 
 1. **Settings → Pages → Build and deployment**
-   - Source: **GitHub Actions** (workflow `Deploy GitHub Pages` uploads the `docs/` folder), **or**
-   - Source: **Deploy from a branch** → Branch `main` / `master` → Folder **`/docs`**.
+   - Source: **GitHub Actions** (workflow `Deploy GitHub Pages` publishes the compiled site from the repo root), **or**
+   - Source: **Deploy from a branch** → Branch `main` / `master` → Folder **`/`**.
 
-2. Ensure **`docs/.nojekyll`** exists (already included) so static assets are not processed by Jekyll.
+2. Ensure **`.nojekyll`** exists in the published artifact so static assets are not processed by Jekyll.
 
 ## Site entry
 
-The live homepage is **`docs/index.html`**. Asset paths are **relative** (`./assets/...`, `./config.js`) so they resolve correctly for both:
+The live homepage is **`index.html`** in the published root. Asset paths are **relative** (`./assets/...`, `./config.js`) so they resolve correctly for both:
 
 - Project Pages: `https://<user>.github.io/<repo>/`
 - User/org root Pages: copy `docs/*` to publishing root if you do not use `/docs`.
 
 ## Supabase client configuration
 
-The workflow **Deploy GitHub Pages** writes `docs/config.js` at build time from **Actions secrets**:
+The workflow **Deploy GitHub Pages** writes `config.js` at build time from **Actions secrets**:
 
 | Secret | Purpose |
 |--------|---------|

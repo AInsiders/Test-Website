@@ -1,0 +1,4 @@
+/* Root `assets/styles.css` proxy for local browsing.
+   GitHub Pages workflow publishes real `assets/*` by copying from `docs/assets/*`. */
+@import url("../docs/assets/styles.css");
+
