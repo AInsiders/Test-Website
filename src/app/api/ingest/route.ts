@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const { data: feeds, error: feedsErr } = await admin.from("feeds").select("*").order("display_order");
   if (feedsErr || !feeds?.length) {
     return NextResponse.json(
-      { ok: false, error: feedsErr?.message || "No feeds configured. Run supabase migrations + seed." },
+      { ok: false, error: feedsErr?.message || "No feeds configured. Seed the feeds table in Supabase (SQL editor or MCP)." },
       { status: 500 },
     );
   }

@@ -1,0 +1,33 @@
+{
+  "version": "5",
+  "specifiers": {
+    "jsr:@supabase/functions-js@*": "2.99.3"
+  },
+  "jsr": {
+    "@supabase/functions-js@2.99.3": {
+      "integrity": "eed53ddecd2fa9fd726a5a59abf7fb79e732e8783c94311656d787773f2506cd"
+    }
+  },
+  "workspace": {
+    "packageJson": {
+      "dependencies": [
+        "npm:@supabase/supabase-js@^2.49.1",
+        "npm:@types/node@^22.13.10",
+        "npm:@types/react-dom@^19.0.4",
+        "npm:@types/react@^19.0.10",
+        "npm:autoprefixer@^10.4.21",
+        "npm:date-fns@^4.1.0",
+        "npm:eslint-config-next@^15.2.2",
+        "npm:eslint@^9.22.0",
+        "npm:next@^15.2.2",
+        "npm:postcss@^8.5.3",
+        "npm:react-dom@19",
+        "npm:react@19",
+        "npm:rss-parser@^3.13.0",
+        "npm:tailwindcss@^3.4.17",
+        "npm:typescript@^5.8.2",
+        "npm:zod@^3.24.2"
+      ]
+    }
+  }
+}

@@ -16,6 +16,7 @@ function timeAgo(iso: string | null) {
 const groupChip: Record<string, string> = {
   ai_news: "AI News",
   ai_research: "Research",
+  ai_policy: "Policy",
   ai_product: "Product",
   ai_youtube: "Video",
 };

@@ -69,7 +69,8 @@ export function DashboardClient({
   const featured = useMemo(() => {
     const pool = base.filter(
       (i) =>
-        (i.source_group === "ai_news" || i.source_group === "ai_research") && i.content_type !== "video",
+        (i.source_group === "ai_news" || i.source_group === "ai_research" || i.source_group === "ai_policy") &&
+        i.content_type !== "video",
     );
     return sortItems(pool, "newest").slice(0, 6);
   }, [base]);
@@ -139,7 +140,7 @@ export function DashboardClient({
           Add <code className="font-mono text-accent">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
           <code className="font-mono text-accent">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to{" "}
           <code className="font-mono">.env.local</code>, then apply SQL in{" "}
-          <code className="font-mono">supabase/migrations</code>.
+          Supabase (SQL editor or MCP).
         </p>
       </div>
     );
@@ -207,7 +208,7 @@ export function DashboardClient({
                   onChange={(v) => setCategory(v as CategoryFilter)}
                   options={[
                     { v: "all", t: "All categories" },
-                    { v: "ai", t: "AI (active)" },
+                    { v: "ai", t: "AI (all active lanes)" },
                   ]}
                 />
                 <FilterSelect
@@ -527,7 +528,7 @@ function EmptyIngest() {
       </p>
       <ol className="mx-auto mt-4 max-w-xl list-decimal space-y-2 pl-5 text-left text-sm text-muted-soft">
         <li>Copy <code className="font-mono text-zinc-400">.env.example</code> to <code className="font-mono">.env.local</code> and fill keys.</li>
-        <li>Run <code className="font-mono">001_init_feeds.sql</code> and <code className="font-mono">002_seed_feeds.sql</code>.</li>
+        <li>Create schema and seed feeds in the Supabase SQL editor or via MCP (<code className="font-mono">apply_migration</code> / <code className="font-mono">execute_sql</code>).</li>
         <li>Set <code className="font-mono">SUPABASE_SERVICE_ROLE_KEY</code> (server-only).</li>
         <li>Click <strong className="text-zinc-300">Refresh feeds</strong> or POST to <code className="font-mono">/api/ingest</code>.</li>
       </ol>

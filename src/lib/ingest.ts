@@ -25,6 +25,8 @@ function contentTypeForFeed(feed: FeedRow): ContentType {
       return "product";
     case "ai_youtube":
       return "video";
+    case "ai_policy":
+      return "article";
     default:
       return "article";
   }

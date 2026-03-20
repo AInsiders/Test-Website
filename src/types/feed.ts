@@ -1,6 +1,7 @@
 export type SourceGroup =
   | "ai_news"
   | "ai_research"
+  | "ai_policy"
   | "ai_product"
   | "ai_youtube";
 
@@ -50,6 +51,10 @@ export const SOURCE_GROUP_LABELS: Record<SourceGroup, { title: string; descripti
   ai_research: {
     title: "AI Research Feeds",
     description: "Labs, papers, and technical deep dives.",
+  },
+  ai_policy: {
+    title: "AI Policy & Ethics",
+    description: "Governance, institutions, and societal impact.",
   },
   ai_product: {
     title: "AI Product / Tools",

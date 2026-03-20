@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New Tech Insiders by A.Insiders</title>
+    <meta
+      name="description"
+      content="Premium single-page AI and emerging technology intelligence — structured feeds via Supabase Edge Functions."
+    />
+    <link rel="stylesheet" href="./assets/styles.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <p class="kicker">A.Insiders</p>
+        <h1>New Tech Insiders</h1>
+        <p class="tagline">
+          A single-page intelligence desk for AI and adjacent emerging tech — organized sources, premium layout, zero feed-wall chaos.
+        </p>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <span aria-hidden="true">⌕</span>
+            <input id="search" type="search" placeholder="Search titles, sources, summaries…" autocomplete="off" />
+          </div>
+          <label class="filter">
+            Source type
+            <select id="f-source-type">
+              <option value="all">All types</option>
+              <option value="rss">RSS</option>
+              <option value="atom">Atom</option>
+              <option value="youtube">YouTube</option>
+            </select>
+          </label>
+          <label class="filter">
+            Group
+            <select id="f-group">
+              <option value="all">All groups</option>
+              <option value="ai_news">AI News / Blogs</option>
+              <option value="ai_research">AI Research</option>
+              <option value="ai_policy">AI Policy &amp; Ethics</option>
+              <option value="ai_product">AI Product</option>
+              <option value="ai_youtube">AI YouTube</option>
+            </select>
+          </label>
+          <label class="filter">
+            Topic
+            <select id="f-topic">
+              <option value="all">All topics</option>
+              <option value="ai">AI (all active lanes)</option>
+              <option value="biotech">Biotech</option>
+              <option value="military">Military Tech</option>
+              <option value="robotics">Robotics</option>
+              <option value="cyber">Cybersecurity</option>
+              <option value="semiconductors">Semiconductors</option>
+              <option value="space">Space Tech</option>
+            </select>
+          </label>
+          <label class="filter">
+            Content
+            <select id="f-content">
+              <option value="all">All</option>
+              <option value="articles">Articles &amp; research</option>
+              <option value="videos">Videos only</option>
+            </select>
+          </label>
+          <div class="btn-row">
+            <span id="status-pill" class="pill">Ready</span>
+            <button id="btn-refresh" class="primary" type="button">Refresh data</button>
+          </div>
+        </div>
+        <p style="margin: 0.75rem 0 0; font-size: 0.75rem; color: var(--muted2)">
+          Showing <span id="filter-count" class="mono">0</span> items after filters · Newest sort
+        </p>
+        <div id="config-banner" class="banner hidden" role="status"></div>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="section" id="hero">
+        <div class="section-head">
+          <span class="chip">Featured</span>
+          <h2>Hero — top AI stories</h2>
+          <p>Newest high-signal items from AI news and research lanes (falls back to global newest if empty).</p>
+        </div>
+        <div id="hero-grid" class="grid cols-2 cols-3">
+          <div class="skel"></div>
+          <div class="skel"></div>
+          <div class="skel"></div>
+        </div>
+      </section>
+
+      <section class="section" id="ai">
+        <div class="section-head">
+          <span class="chip">AI core</span>
+          <h2>AI intelligence — grouped by mission</h2>
+          <p>News, research, products, and video channels stay in separate lanes for fast scanning.</p>
+        </div>
+        <div class="ai-wrap">
+          <div class="subsection">
+            <h3>AI News / Blogs</h3>
+            <p>Editorial coverage, product moves, and industry signals.</p>
+            <div id="group-ai_news" style="margin-top: 1rem"></div>
+          </div>
+          <div class="subsection">
+            <h3>AI Research / Technical</h3>
+            <p>Labs, papers, and technical deep dives.</p>
+            <div id="group-ai_research" style="margin-top: 1rem"></div>
+          </div>
+          <div class="subsection">
+            <h3>AI Policy &amp; Ethics</h3>
+            <p>Policy observatories, institutes, and university HAI programs.</p>
+            <div id="group-ai_policy" style="margin-top: 1rem"></div>
+          </div>
+          <div class="subsection">
+            <h3>AI Product / Discovery</h3>
+            <p>Launches, tools, and discovery from the builder ecosystem.</p>
+            <div id="group-ai_product" style="margin-top: 1rem"></div>
+          </div>
+          <div class="subsection">
+            <h3>AI YouTube Channels</h3>
+            <p>Video explainers, briefings, and channel-native analysis.</p>
+            <div id="group-ai_youtube" style="margin-top: 1rem"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="future">
+        <div class="section-head">
+          <span class="chip">Future / Emerging</span>
+          <h2>Adjacent tech — coming online</h2>
+          <p>Roadmap lanes for biotech, cyber, robotics, semiconductors, and space. These fill in as feeds get wired up.</p>
+        </div>
+        <div id="future-grid" class="future-grid"></div>
+      </section>
+
+      <section class="section" id="videos">
+        <div class="section-head">
+          <span class="chip">YouTube</span>
+          <h2>Latest videos</h2>
+          <p>Thumbnails only when the Edge Function validated them — no empty media chrome.</p>
+        </div>
+        <div id="videos-grid"></div>
+      </section>
+
+      <section class="section" id="articles">
+        <div class="section-head">
+          <span class="chip">RSS / Atom</span>
+          <h2>Latest articles &amp; research</h2>
+          <p>Normalized editorial and technical writing in one scanning grid.</p>
+        </div>
+        <div id="articles-grid"></div>
+      </section>
+
+      <section class="section" id="sources-section">
+        <div class="section-head">
+          <span class="chip">Transparency</span>
+          <h2>Sources &amp; feed health</h2>
+          <p>Grouped by mission with last-ingest health from the Edge Function.</p>
+        </div>
+        <div id="sources" class="source-panel"></div>
+      </section>
+
+      <section class="section" id="trending-section">
+        <div class="section-head">
+          <span class="chip">Pulse</span>
+          <h2>Trending / newest strip</h2>
+          <p>Compact stream for speed scanning.</p>
+        </div>
+        <div id="trending"></div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div>
+          <strong>New Tech Insiders by A.Insiders</strong>
+          <div style="margin-top: 0.25rem; font-size: 0.8rem; color: var(--muted)">Static GitHub Pages · Supabase Edge backend</div>
+        </div>
+        <div id="footer-meta" class="footer-meta"></div>
+      </div>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script type="module" src="./assets/app.js"></script>
+  </body>
+</html>

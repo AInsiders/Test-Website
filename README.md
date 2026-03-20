@@ -1,69 +1,56 @@
 # New Tech Insiders by A.Insiders
 
-Single-page Next.js dashboard that ingests RSS, Atom, and YouTube feeds into Supabase, then renders a structured, dark-mode “insider desk” UI (no multi-page routes).
+This repository contains **two deployment paths**:
 
-## Prerequisites
+| Path | Entry | Backend | Best for |
+|------|--------|---------|----------|
+| **GitHub Pages (recommended for static hosting)** | `docs/index.html` | **Supabase Edge Function** `feed-dashboard` | Public static site; no Node server |
+| **Next.js (optional)** | `src/app/page.tsx` | Next API route `POST /api/ingest` + Supabase Postgres | SSR / Vercel-style hosting |
 
-- Node 20+
-- A Supabase project
+The **GitHub Pages** build is **static only** (HTML/CSS/JS under `docs/`). It **does not** call third-party RSS URLs from the browser; it loads JSON from your **Supabase Edge Function**.
 
-## Setup
+---
 
-1. **Environment**
+## GitHub Pages + Edge Function (primary)
 
-   Copy `.env.example` to `.env.local` and set:
+1. **Deploy the Edge Function** from `supabase/functions/feed-dashboard/index.ts`.  
+   - **CI:** push triggers **`.github/workflows/supabase-edge.yml`** when `supabase/functions/**` changes — add secrets **`SUPABASE_ACCESS_TOKEN`** and **`SUPABASE_PROJECT_REF`** (see [docs/DEPLOY_EDGE.md](docs/DEPLOY_EDGE.md)).  
+   - **Manual:** Supabase CLI or Dashboard paste.  
+   - The function must return real feed data (`items`, `health`, `grouped`, …). If you still see `{ "ok": true, "stub": true }`, the full implementation from this repo is not deployed yet.
 
-   - `NEXT_PUBLIC_SUPABASE_URL` — public project URL  
-   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` — anon key (browser + server reads)  
-   - `SUPABASE_SERVICE_ROLE_KEY` — **server-only**; required for `POST /api/ingest` to write rows  
-   - `INGEST_CRON_SECRET` (optional) — if set, `POST /api/ingest` must send `Authorization: Bearer <secret>` (the in-app **Refresh feeds** button will not work unless this is unset)
+2. **Configure Pages** to publish the **`docs/`** folder (or use **`.github/workflows/pages.yml`**).
 
-   Never commit `.env.local` or the service role key.
+3. **Supabase URL + anon key for the static site:** the Pages workflow writes **`docs/config.js`** from Actions secrets **`SUPABASE_URL`** and **`SUPABASE_ANON_KEY`**. For local preview, copy `docs/config.example.js` → **`docs/config.js`** and set `supabaseUrl`, `supabaseAnonKey` (legacy **anon JWT** when `verify_jwt` is enabled), and `edgeFunctionName`.
 
-2. **Database**
+4. Open the published site; use **Refresh data** to pull from the Edge Function.
 
-   In the Supabase SQL editor, run in order:
+Details: [docs/GITHUB_PAGES.md](docs/GITHUB_PAGES.md).
 
-   - `supabase/migrations/001_init_feeds.sql`
-   - `supabase/migrations/002_seed_feeds.sql`
+### Supabase MCP (Cursor)
 
-   Tables: `feeds`, `feed_items`. RLS allows **public read**; writes are intended via the service role (ingestion).
+Use the Supabase MCP server to inspect the project and apply schema changes **without** committing `.sql` files locally. Applied migrations in the hosted project include:
 
-3. **Install & run**
+- `init_feeds_schema` — `feeds`, `feed_items`, indexes, RLS (public read)
+- `seed_feeds_catalog` — full feed URL catalog (44 sources)
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+Tools such as `list_tables`, `execute_sql`, `apply_migration`, `list_edge_functions`, and `deploy_edge_function` connect to the linked Supabase project.
 
-4. **First ingest**
+---
 
-   - With `SUPABASE_SERVICE_ROLE_KEY` set and (if used) the correct `Authorization` header, call:
+## Next.js path (legacy / optional)
 
-     ```bash
-     curl -X POST http://localhost:3000/api/ingest
-     ```
+Requires Node 20+, `.env.local` per `.env.example`, a **Supabase Postgres** project with `feeds` + `feed_items` tables and seeded `feeds` rows (schema is applied via **Supabase Dashboard / MCP**, not SQL files in this repo), and `POST /api/ingest` for ingestion (service role on the server).
 
-   - Or use **Refresh feeds** in the header when `INGEST_CRON_SECRET` is **not** set.
+```bash
+npm install
+npm run dev
+```
 
-## Architecture
+Architecture tables for the Next app live in the Git history of this README if you need them; the live **GitHub Pages** product does **not** depend on Next.
 
-| Piece | Role |
-|--------|------|
-| `src/app/page.tsx` | Server-rendered shell; loads up to 800 items + all feeds |
-| `src/lib/data.ts` | Supabase read path for the dashboard |
-| `src/app/api/ingest/route.ts` | Fetches feeds, normalizes items, validates images (HEAD/GET), upserts by `dedupe_key` |
-| `src/lib/ingest.ts` | RSS/Atom/YouTube parsing via `rss-parser` |
-| `src/components/dashboard/*` | One-page UI: filters, sections, cards, source panel, trending strip |
+---
 
-**Deduping:** `dedupe_key` = stable GUID when present, otherwise normalized URL (UTM-stripped).
+## Security
 
-**Images:** Thumbnails are checked at ingest time; `has_valid_image` drives the card layout so the UI never reserves a broken image slot.
-
-## Scheduled refresh
-
-Point your host’s cron (e.g. Vercel Cron) at `POST /api/ingest` with the bearer token if `INGEST_CRON_SECRET` is configured.
-
-## Existing codebase note
-
-This repo started with only `next.config.ts` and `tsconfig.json`. Everything under `src/`, `supabase/`, and `package.json` is the application implementation described above.
+- Never commit **service role** keys or `config.js` with real credentials.
+- The static site only uses the **anon** (JWT) key in `Authorization` + `apikey` headers against your project.
