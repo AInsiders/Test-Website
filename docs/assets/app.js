@@ -239,11 +239,13 @@ function refreshAll() {
   const videos = [...allItems].filter((i) => i.content_type === "video").sort(sortNewest);
   const articles = [...allItems].filter((i) => i.content_type !== "video").sort(sortNewest);
 
+  const futureIds = new Set(FUTURE_CATEGORY_META.map((c) => c.id));
   const heroPool = allItems
     .filter(
       (i) =>
-        (i.source_group === "ai_news" || i.source_group === "ai_research" || i.source_group === "ai_policy") &&
-        i.content_type !== "video",
+        i.content_type !== "video" &&
+        ((i.source_group === "ai_news" || i.source_group === "ai_research" || i.source_group === "ai_policy") ||
+          futureIds.has(i.category)),
     )
     .sort(sortNewest);
   const hero = heroPool.length ? heroPool.slice(0, 6) : [...allItems].sort(sortNewest).slice(0, 6);
